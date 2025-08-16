@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>中島家 家系図</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        /* フォント設定 */
+        body {
+            font-family: 'Inter', 'Noto Serif JP', serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        .font-serif-jp {
+            font-family: 'Noto Serif JP', serif;
+        }
+
+        /* スクロールコンテナの設定 */
+        .scroll-container {
+            display: flex;
+            overflow-x: auto;
+            scroll-snap-type: x mandatory;
+            width: 100%;
+            height: 100vh;
+        }
+        .scroll-page {
+            flex: 0 0 100%;
+            width: 100%;
+            height: 100vh;
+            scroll-snap-align: start;
+            scroll-snap-stop: always;
+            padding: 4rem 2rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start; 
+            align-items: center;
+            position: relative;
+            overflow-y: auto;
+        }
+        
+        #page-0 {
+            justify-content: center;
+            padding: 2rem;
+        }
+        
+        /* 修正点: 背景を和紙のような生成り色に変更 */
+        .bg-gradient-custom {
+            background-color: #FAF3E0;
+            background-image: linear-gradient(135deg, #FAF3E0 0%, #EFE8D8 100%);
+        }
+
+        /* カードのスタイリング */
+        .person-card {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .person-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+        }
+
+        /* 縦書きの戒名 */
+        .kaimyo {
+            writing-mode: vertical-rl;
+            text-orientation: mixed;
+            white-space: nowrap;
+            font-size: 1.25rem;
+            letter-spacing: 0.1em;
+        }
+        
+        /* ナビゲーションボタン */
+        .nav-button {
+            position: fixed;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 10;
+            background-color: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(0,0,0,0.1);
+            border-radius: 9999px;
+            width: 3rem;
+            height: 3rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .nav-button:hover {
+            background-color: rgba(255, 255, 255, 1);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .nav-button:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+        
+        /* ページインジケーター */
+        .page-indicators {
+            position: fixed;
+            bottom: 1.5rem;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 0.75rem;
+            z-index: 10;
+        }
+        .indicator-dot {
+            width: 0.75rem;
+            height: 0.75rem;
+            border-radius: 9999px;
+            background-color: rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+        }
+        .indicator-dot.active {
+            background-color: rgba(0, 0, 0, 0.6);
+            transform: scale(1.2);
+        }
+
+        /* トップページの縁取りスタイル */
+        .title-frame {
+            border: 14px double rgba(107, 114, 128, 0.4);
+            padding: 4rem 2.5rem; /* モバイル用のパディング */
+            background: rgba(255, 255, 255, 0.4);
+            box-shadow: 0 0 30px rgba(0,0,0,0.05);
+            border-radius: 0.5rem;
+        }
+        /* 画面幅が768px以上の場合のスタイル */
+        @media (min-width: 768px) {
+            .title-frame {
+                padding: 6rem 8rem; /* デスクトップ用のより大きなパディング */
+            }
+        }
+    </style>
+</head>
+<body class="bg-gradient-custom text-gray-800">
+
+    <div id="scroll-container" class="scroll-container">
+        <!-- トップページ -->
+        <div id="page-0" class="scroll-page">
+            <div class="title-frame text-center">
+                <h1 class="font-serif-jp text-5xl md:text-7xl font-bold tracking-wider">中島家</h1>
+                <h2 class="font-serif-jp text-6xl md:text-8xl font-bold mt-4 tracking-widest">家系図</h2>
+                <p class="mt-8 text-lg text-gray-600">天保八年（1837年）より</p>
+                <p class="mt-2 text-sm text-gray-500">作成年月日　2025年8月15日</p>
+            </div>
+            <div class="absolute bottom-8 text-center w-full">
+                <p class="text-gray-500 text-sm">右へスクロールして次代へ</p>
+                <p class="text-gray-600 mt-8">監修　中島義健</p>
+            </div>
+        </div>
+
+        <!-- 各世代のページ -->
+        <script>
+            const familyData = [
+                // 初代
+                {
+                    generation: "初代",
+                    people: [
+                        { name: "三左衛門の母", kaimyo: "本量玄等信女", dates: "1837年（天保8年9月25日）没" },
+                    ],
+                    context: "国内で大塩平八郎の乱が起こり、国外からは異国船が来航するなど、250年以上続いた江戸時代の平和が終わりを告げ、まさに激動の時代が始まろうとしていました。信州では天保の大飢饉により多くの人々が苦しみ、養蚕業が重要な支えとなっていました。"
+                },
+                // 二代
+                {
+                    generation: "二代",
+                    people: [
+                        { name: "三左衛門", kaimyo: "禅林仙峯居士", dates: "1854年（嘉永7年4月6日）没" },
+                        { name: "妻", kaimyo: "梅芳妙春大姉", dates: "1837年（天保8年1月7日）没" },
+                    ],
+                    context: "葛飾北斎らの浮世絵に代表される「化政文化」が花開いた江戸町人文化の頂点でした。しかし、その裏では貧富の差の拡大や異国船の接近など、幕末の動乱につながる問題も現れ始めていました。信州でも飢饉の影響は続き、藩政改革が行われる地域もありました。"
+                },
+                // 三代
+                {
+                    generation: "三代",
+                    people: [
+                        { name: "治郎蔵", sub: "（後に治郎左衛門を襲名）", kaimyo: "勝山暁月居士", dates: "1876年（明治9年3月8日）没" },
+                        { name: "なつ", kaimyo: "廓室貞然大姉", dates: "1883年（明治16年3月16日）没" },
+                    ],
+                    context: "ペリー来航をきっかけに徳川幕府が倒れ、武士の世が終わる歴史的な大転換期でした。新たに誕生した明治政府のもと「文明開化」が進み、社会の仕組みが根底から変わりました。長野県が誕生し、製糸業の近代化が始まるなど、信州も新しい時代へと歩み始めました。"
+                },
+                // 四代
+                {
+                    generation: "四代",
+                    people: [
+                        { name: "三四郎", kaimyo: "常磐松巌得雄居士", dates: "1831年〜1896年", age: "66才" },
+                        { name: "そめ", kaimyo: "源晋真光妙栄大姉", dates: "1834年〜1891年", age: "58才" },
+                    ],
+                    context: "内戦を経て武士の時代が終わり、憲法や議会が導入されるなど、日本が近代国家へと生まれ変わる過程を壮年期に経験しました。日清戦争に勝利し、日本がアジアの一大強国へと成長した時代です。信州では岡谷などを中心に製糸業が隆盛を極め、「シルク王国」としての地位を確立しました。"
+                },
+                // 五代
+                {
+                    generation: "五代",
+                    people: [
+                        { name: "太文治", kaimyo: "常善院夏嶽繁林居士", dates: "1857年〜1909年", age: "53才" },
+                        { name: "との", kaimyo: "峰霞院玉章智月居士", dates: "1860年〜1921年", age: "62才" },
+                        { name: "熊太郎", sub: "（太文治の弟）" },
+                        { name: "袈裟龍", sub: "（熊太郎の子）" },
+                    ],
+                    context: "少年期に明治維新を経験し、日本の急速な近代化と共に成長しました。晩年には日清・日露戦争に勝利し、日本が「世界の一等国」へと駆け上がる全過程を体験した世代です。信州では中央本線などの鉄道網が整備され、製糸業の繁栄は続いていました。"
+                },
+                // 六代
+                {
+                    generation: "六代",
+                    people: [
+                        { name: "三平", kaimyo: "廣德院夏岳桂林居士", dates: "1881年〜1955年", age: "75才" },
+                        { name: "とね", sub: "（後妻）", kaimyo: "常鏡院賢室貞照大姉", dates: "1890年〜1951年", age: "62才" },
+                        { name: "くめ", sub: "（先妻）", kaimyo: "雄節院賢室妙恵大姉", dates: "1882年〜1911年", age: "30才" },
+                    ],
+                    context: "日清・日露戦争に勝利した「栄光」の時代に始まり、軍国主義化し無謀な戦争によって国が「破滅」する過程を経験。そして戦後、焼け跡から民主国家として「再生」し、高度経済成長の礎を築くまでを見届けた、まさに激動の時代でした。長野県では、製糸業の衰退と戦争を経て、戦後は精密機械工業など新たな産業への転換が進みました。"
+                },
+                // 七代
+                {
+                    generation: "七代",
+                    people: [
+                        { name: "正則", kaimyo: "常正院英徳大興居士", dates: "1917年〜1982年", age: "66才" },
+                        { name: "ミネ子", kaimyo: "源誓院浄覚寿泉大姉", dates: "1919年〜2022年", age: "103才" },
+                    ],
+                    context: "戦争による破滅から奇跡的な復興を遂げ、経済大国へと至る道を歩んだ時代と重なります。高度経済成長による変貌、バブル経済とその崩壊、インターネットの普及や数々の災害など、現代社会に至るまでの日本の歩みすべてを体験した世代です。長野県は1998年に冬季オリンピックを開催し、世界にその名を知らしめました。"
+                }
+            ];
+
+            const container = document.getElementById('scroll-container');
+            familyData.forEach((gen, index) => {
+                const page = document.createElement('div');
+                page.id = `page-${index + 1}`;
+                page.className = 'scroll-page';
+                
+                let peopleHtml = gen.people.map(person => `
+                    <div class="person-card rounded-xl shadow-lg w-full max-w-sm md:max-w-md lg:max-w-lg mb-6 overflow-hidden">
+                        <div class="flex items-stretch">
+                            ${person.kaimyo ? `<div class="kaimyo font-serif-jp p-4 bg-gray-800 text-white flex-shrink-0">${person.kaimyo}</div>` : ''}
+                            <div class="p-6 flex-grow">
+                                <p class="text-2xl font-bold font-serif-jp">${person.name}</p>
+                                ${person.sub ? `<p class="text-sm text-gray-500">${person.sub}</p>` : ''}
+                                ${person.dates ? `<p class="mt-3 text-gray-700">${person.dates}</p>` : ''}
+                                ${person.age ? `<p class="text-sm text-gray-600">行年 ${person.age}</p>` : ''}
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+
+                page.innerHTML = `
+                    <div class="w-full max-w-4xl mx-auto text-center">
+                        <h2 class="font-serif-jp text-4xl md:text-5xl font-bold mb-10">${gen.generation}</h2>
+                        <div class="flex flex-col items-center">
+                            ${peopleHtml}
+                        </div>
+                        <div class="mt-10 p-6 rounded-xl bg-white/70 backdrop-blur-sm border border-black/5 shadow-md">
+                            <h3 class="font-serif-jp text-xl font-semibold mb-3">時代背景</h3>
+                            <p class="text-left leading-relaxed text-gray-600">${gen.context}</p>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(page);
+            });
+        </script>
+    </div>
+
+    <!-- ナビゲーション -->
+    <button id="prev-button" class="nav-button left-4 md:left-8">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+    </button>
+    <button id="next-button" class="nav-button right-4 md:right-8">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+    </button>
+    
+    <!-- ページインジケーター -->
+    <div id="page-indicators" class="page-indicators"></div>
+
+    <script>
+        // スクロールとナビゲーションのロジック
+        const scrollContainer = document.getElementById('scroll-container');
+        const prevButton = document.getElementById('prev-button');
+        const nextButton = document.getElementById('next-button');
+        const indicatorsContainer = document.getElementById('page-indicators');
+        
+        const totalPages = document.querySelectorAll('.scroll-page').length;
+        let currentPage = 0;
+
+        // インジケーターの生成
+        for (let i = 0; i < totalPages; i++) {
+            const dot = document.createElement('div');
+            dot.className = 'indicator-dot';
+            dot.dataset.index = i;
+            indicatorsContainer.appendChild(dot);
+        }
+        const dots = document.querySelectorAll('.indicator-dot');
+
+        function updateUI() {
+            // ボタンの有効/無効
+            prevButton.disabled = currentPage === 0;
+            nextButton.disabled = currentPage === totalPages - 1;
+            
+            // インジケーターの更新
+            dots.forEach(dot => {
+                dot.classList.toggle('active', parseInt(dot.dataset.index) === currentPage);
+            });
+        }
+
+        function scrollToPage(pageIndex) {
+            const pageWidth = scrollContainer.clientWidth;
+            scrollContainer.scrollTo({
+                left: pageWidth * pageIndex,
+                behavior: 'smooth'
+            });
+            currentPage = pageIndex;
+            updateUI();
+        }
+
+        prevButton.addEventListener('click', () => {
+            if (currentPage > 0) {
+                scrollToPage(currentPage - 1);
+            }
+        });
+
+        nextButton.addEventListener('click', () => {
+            if (currentPage < totalPages - 1) {
+                scrollToPage(currentPage + 1);
+            }
+        });
+        
+        // スクロールイベントで現在のページを検出
+        let scrollTimeout;
+        scrollContainer.addEventListener('scroll', () => {
+            clearTimeout(scrollTimeout);
+            scrollTimeout = setTimeout(() => {
+                const pageWidth = scrollContainer.clientWidth;
+                currentPage = Math.round(scrollContainer.scrollLeft / pageWidth);
+                updateUI();
+            }, 150);
+        });
+
+        // 初期化
+        updateUI();
+
+    </script>
+</body>
+</html>
